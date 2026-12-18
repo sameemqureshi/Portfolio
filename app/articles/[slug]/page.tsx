@@ -1,3 +1,4 @@
+import { metadataFor } from '../../site';
 import { articles } from '@/app/data';
 import ArticleLayout from '@/app/components/ArticleLayout';
 import { notFound } from 'next/navigation';
@@ -9,14 +10,20 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const article = articles.find((art) => art.slug === slug);
   if (!article) return {};
-  return {
-    title: `${article.title} | Sameem Qureshi`,
-    description: article.description,
-  };
+  return metadataFor(
+    '/articles/' + slug + '/',
+    article.title + ' | Sameem Qureshi',
+    article.description,
+    true,
+  );
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {

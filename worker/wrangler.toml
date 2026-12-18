@@ -1,0 +1,13 @@
+name = "portfolio-chat"
+main = "chat.mjs"
+compatibility_date = "2025-09-01"
+
+[vars]
+PORTFOLIO_ORIGIN = "https://sameemqureshi.github.io"
+GROQ_MODEL = "qwen/qwen3-32b"
+GROQ_MAX_TOKENS = "512"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 6, period = 60 }

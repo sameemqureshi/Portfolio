@@ -1,3 +1,4 @@
+import { metadataFor } from '../../site';
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { projects } from '../../data';
@@ -12,7 +13,11 @@ export async function generateStaticParams() {
 }
 
 // Generate metadata for each project page
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
 
@@ -22,13 +27,10 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     };
   }
 
-  return {
-    title: `${project.title} | Sameem Qureshi`,
-    description: project.desc,
-  };
+  return metadataFor('/projects/' + slug + '/', project.title + ' | Sameem Qureshi', project.desc);
 }
 
-export default async function ProjectPage({ params }: { params: { slug: string } }) {
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
 

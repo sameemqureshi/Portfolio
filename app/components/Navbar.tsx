@@ -1,97 +1,122 @@
 'use client';
 
-import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { email } from '../site';
+
+const links = [
+  ['Projects', 'projects'],
+  ['Experience', 'experience'],
+  ['Skills', 'skills'],
+  ['Writing', 'articles'],
+];
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const { scrollY } = useScroll();
-  const [lastY, setLastY] = useState(0);
-
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const diff = latest - lastY;
-    if (Math.abs(diff) > 10) {
-      setHidden(diff > 0 && latest > 50);
-      setLastY(latest);
-    }
-  });
-
-  const links = [
-    { name: 'About', href: '/#about' },
-    { name: 'Experience', href: '/#experience' },
-    { name: 'Projects', href: '/#projects' },
-    { name: 'Stack', href: '/#skills' },
-    { name: 'Writing', href: '/#articles' },
-    { name: 'Contact', href: 'mailto:qureshisameem01@gmail.com' },
-  ];
-
+  const path = usePathname();
+  const current = path.startsWith('/projects/')
+    ? 'projects'
+    : path.startsWith('/articles')
+      ? 'articles'
+      : '';
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    const sections = links.map(([, id]) => document.getElementById(id)).filter((el) => el !== null);
+    if (!sections.length) return;
+    const sync = () => {
+      const marker = innerHeight * 0.35;
+      setActive(
+        sections.find((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.top <= marker && rect.bottom > marker;
+        })?.id || '',
+      );
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    return () => {
+      window.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+    };
+  }, []);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!nav.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [open]);
   return (
-    <motion.nav
-      variants={{
-        visible: { y: 0 },
-        hidden: { y: "-100%" },
-      }}
-      animate={hidden ? "hidden" : "visible"}
-      transition={{ duration: 0.35, ease: "easeInOut" }}
-      className="fixed top-0 inset-x-0 z-40 h-16 bg-black/80 backdrop-blur-md border-b border-neutral-900"
-    >
-      <div className="max-w-5xl mx-auto px-6 h-full flex items-center justify-between">
-        <Link
-          href="/"
-          className="font-mono text-sm font-bold tracking-widest uppercase text-white hover:text-cyan-400 transition-colors"
-        >
-          Sameem Qureshi
-        </Link>
-
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-7">
-          {links.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="text-xs font-mono uppercase tracking-wider text-neutral-400 hover:text-white transition-colors"
+    <>
+      <a href="#main-content" className="skip">
+        Skip to content
+      </a>
+      <nav
+        ref={nav}
+        className="nav"
+        aria-label="Main"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setOpen(false);
+            toggle.current?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        }}
+      >
+        <div className="wrap">
+          <Link
+            href="/"
+            className="brand"
+            onClick={() => setOpen(false)}
+            aria-label="Sameem Qureshi home"
+          >
+            <svg
+              viewBox="0 0 44 32"
+              width="46"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4"
+              aria-hidden="true"
             >
-              {link.name}
-            </Link>
-          ))}
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-neutral-400 hover:text-white p-1"
-          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={isOpen}
-        >
-          {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          className="md:hidden bg-neutral-950 border-b border-neutral-800"
-        >
-          <div className="flex flex-col p-6 gap-5">
-            {links.map((link) => (
+              <path d="M23 5H10a6 6 0 0 0 0 12h5a5 5 0 0 1 0 10H1" />
+              <path stroke="var(--accent)" d="M20 18a10 10 0 1 1 6 8M31 19l11 11" />
+            </svg>
+          </Link>
+          <button
+            className="menu"
+            ref={toggle}
+            aria-controls="nav-links"
+            aria-expanded={open}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+          <div id="nav-links" className={open ? 'links open' : 'links'}>
+            {links.map(([name, id]) => (
               <Link
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="text-sm font-mono uppercase tracking-wider text-neutral-400 hover:text-cyan-400 transition-colors"
+                key={id}
+                aria-current={(current || active) === id ? 'location' : undefined}
+                href={'/#' + id}
+                onClick={() => setOpen(false)}
               >
-                {link.name}
+                {name}
               </Link>
             ))}
           </div>
-        </motion.div>
-      )}
-    </motion.nav>
+          <a className="contact" href={'mailto:' + email}>
+            Get in touch <ArrowUpRight size={16} />
+          </a>
+        </div>
+      </nav>
+    </>
   );
 }

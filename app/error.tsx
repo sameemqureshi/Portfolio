@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowLeft, AlertTriangle } from 'lucide-react';
 
 export default function Error({
@@ -18,18 +17,13 @@ export default function Error({
 
   return (
     <div className="min-h-screen bg-black text-neutral-100 flex items-center justify-center px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
-        className="relative z-10 text-center max-w-md"
-      >
+      <main className="relative z-10 text-center max-w-md">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 mb-8 mx-auto">
           <AlertTriangle className="w-7 h-7 text-red-400" />
         </div>
 
         <h1 className="text-3xl font-bold text-neutral-100 mb-3">Something went wrong</h1>
-        <p className="text-neutral-500 mb-10">
+        <p className="text-neutral-400 mb-10">
           An unexpected error occurred. You can try again or head back to the portfolio.
         </p>
 
@@ -48,7 +42,7 @@ export default function Error({
             Back to Portfolio
           </Link>
         </div>
-      </motion.div>
+      </main>
     </div>
   );
 }

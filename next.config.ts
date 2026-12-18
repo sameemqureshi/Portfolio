@@ -1,15 +1,17 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
-const isProd = process.env.NODE_ENV === 'production';
+const site = new URL(process.env.SITE_URL || 'https://sameemqureshi.github.io/Portfolio/');
+const basePath = process.env.NODE_ENV === 'production' ? site.pathname.replace(/\/$/, '') : '';
 
-const nextConfig: NextConfig = {
+const config: NextConfig = {
   output: 'export',
-  basePath: isProd ? '/Portfolio' : '',
-  assetPrefix: isProd ? '/Portfolio/' : undefined,
-  images: {
-    unoptimized: true,
+  outputFileTracingRoot: process.cwd(),
+  basePath,
+  env: {
+    NEXT_PUBLIC_SITE: site.origin + basePath,
   },
+  images: { unoptimized: true },
   trailingSlash: true,
+  devIndicators: false,
 };
-
-export default nextConfig;
+export default config;
